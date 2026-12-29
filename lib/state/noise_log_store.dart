@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/noise_log.dart';
+import '../services/auth_service.dart';
 
 class NoiseLogStore extends ChangeNotifier {
   NoiseLogStore({bool seedData = true}) {
@@ -13,9 +14,11 @@ class NoiseLogStore extends ChangeNotifier {
     start: TimeOfDay(hour: 22, minute: 0),
     end: TimeOfDay(hour: 7, minute: 0),
   );
+  final SecureAuthService authService = SecureAuthService();
   bool _privacyModeDefault = true;
   bool _hasCompletedOnboarding = false;
-  bool _isRegistered = false;
+  bool _isAuthenticated = false;
+  bool _showRegisterScreen = false;
   String? _userFullName;
   String? _userEmail;
   String? _userPhone;
@@ -24,7 +27,8 @@ class NoiseLogStore extends ChangeNotifier {
   QuietHoursConfig get quietHours => _quietHours;
   bool get privacyModeDefault => _privacyModeDefault;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
-  bool get isRegistered => _isRegistered;
+  bool get isAuthenticated => _isAuthenticated;
+  bool get showRegisterScreen => _showRegisterScreen;
   String? get userFullName => _userFullName;
   String? get userEmail => _userEmail;
   String? get userPhone => _userPhone;
@@ -33,6 +37,7 @@ class NoiseLogStore extends ChangeNotifier {
 
   void completeOnboarding() {
     _hasCompletedOnboarding = true;
+    _showRegisterScreen = false;
     notifyListeners();
   }
 
@@ -41,7 +46,17 @@ class NoiseLogStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  void registerResident({
+  void openRegisterScreen() {
+    _showRegisterScreen = true;
+    notifyListeners();
+  }
+
+  void openLoginScreen() {
+    _showRegisterScreen = false;
+    notifyListeners();
+  }
+
+  void signInResident({
     required String fullName,
     required String email,
     required String phone,
@@ -49,7 +64,13 @@ class NoiseLogStore extends ChangeNotifier {
     _userFullName = fullName;
     _userEmail = email;
     _userPhone = phone;
-    _isRegistered = true;
+    _isAuthenticated = true;
+    notifyListeners();
+  }
+
+  void signOut() {
+    _isAuthenticated = false;
+    _showRegisterScreen = false;
     notifyListeners();
   }
 

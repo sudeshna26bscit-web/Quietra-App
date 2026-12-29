@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/app_shell.dart';
+import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -68,15 +69,33 @@ class _QuietraAppState extends State<QuietraApp> {
                       onGetStarted: _store.completeOnboarding,
                     );
                   }
-                  if (!_store.isRegistered) {
-                    return RegisterScreen(
+                  if (!_store.isAuthenticated) {
+                    if (_store.showRegisterScreen) {
+                      return RegisterScreen(
+                        onBack: _store.openLoginScreen,
+                        onRegistered: ({
+                          required String fullName,
+                          required String email,
+                          required String phone,
+                        }) {
+                          _store.signInResident(
+                            fullName: fullName,
+                            email: email,
+                            phone: phone,
+                          );
+                        },
+                      );
+                    }
+                    return LoginScreen(
+                      authService: _store.authService,
                       onBack: _store.reopenOnboarding,
-                      onRegistered: ({
+                      onOpenRegister: _store.openRegisterScreen,
+                      onAuthenticated: ({
                         required String fullName,
                         required String email,
                         required String phone,
                       }) {
-                        _store.registerResident(
+                        _store.signInResident(
                           fullName: fullName,
                           email: email,
                           phone: phone,

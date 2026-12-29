@@ -251,6 +251,21 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   onTap: () => _confirmClearAll(context),
                 ),
+                const Divider(indent: 56),
+                ListTile(
+                  leading: const Icon(
+                    Icons.logout_rounded,
+                    color: QuietraColors.inkMuted,
+                  ),
+                  title: const Text(
+                    'Sign out',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: store.userEmail != null
+                      ? Text(store.userEmail!)
+                      : null,
+                  onTap: store.signOut,
+                ),
               ],
             ),
           ),

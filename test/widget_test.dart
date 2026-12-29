@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quietra/main.dart';
 import 'package:quietra/models/noise_log.dart';
+import 'package:quietra/services/auth_service.dart';
 import 'package:quietra/state/noise_log_store.dart';
 
 void main() {
@@ -33,6 +34,11 @@ void main() {
     expect(find.text('Get Started'), findsOneWidget);
 
     await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    // Login screen -> switch to Register -> sign in
+    expect(find.text('Welcome back'), findsOneWidget);
+    await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
 
     // Registration screen
@@ -85,5 +91,25 @@ void main() {
 
     store.deleteLog(entry.id);
     expect(store.totalLogs, 0);
+  });
+
+  test('SecureAuthService authenticates and locks after repeated failures', () {
+    final auth = SecureAuthService();
+
+    final ok = auth.signIn(
+      email: 'resident@quietra.app',
+      password: 'Quiet@2026',
+    );
+    expect(ok.success, isTrue);
+
+    AuthResult? last;
+    for (var i = 0; i < SecureAuthService.maxFailedAttempts; i++) {
+      last = auth.signIn(
+        email: 'resident@quietra.app',
+        password: 'WrongPassword!',
+      );
+    }
+    expect(last?.success, isFalse);
+    expect(last?.errorType, AuthErrorType.accountLocked);
   });
 }
