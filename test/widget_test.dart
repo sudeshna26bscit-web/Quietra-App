@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quietra/main.dart';
+import 'package:quietra/models/noise_log.dart';
+import 'package:quietra/state/noise_log_store.dart';
+
+void main() {
+  testWidgets('Quietra shows welcome screen and enters dashboard', (tester) async {
+    final store = NoiseLogStore();
+    await tester.pumpWidget(QuietraApp(store: store));
+
+    expect(find.text('Quietra'), findsOneWidget);
+    expect(find.text('Manage neighbourhood noise log fairly'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recent Activity'), findsOneWidget);
+    expect(find.text('Total Logs'), findsOneWidget);
+  });
+
+  test('NoiseLogStore adds, updates, and deletes logs fairly', () {
+    final store = NoiseLogStore(seedData: false);
+    expect(store.totalLogs, 0);
+
+    store.addLog(
+      category: NoiseCategory.music,
+      intensity: 7,
+      durationMinutes: 30,
+      timestamp: DateTime(2026, 12, 29, 23, 15),
+      location: 'Near Pine Ave',
+      context: FairnessContext.oneOff,
+      notes: 'Bass audible indoors.',
+    );
+
+    expect(store.totalLogs, 1);
+    final entry = store.logs.first;
+    expect(entry.isQuietHours, isTrue);
+    expect(entry.status, LogStatus.logged);
+
+    store.updateStatus(
+      entry.id,
+      LogStatus.resolved,
+      resolutionNote: 'Friendly check-in resolved the volume.',
+    );
+    expect(store.resolvedCount, 1);
+
+    final report = store.buildFairSummaryReport();
+    expect(report, contains('Quietra'));
+    expect(report, contains('Near Pine Ave'));
+
+    store.deleteLog(entry.id);
+    expect(store.totalLogs, 0);
+  });
+}
