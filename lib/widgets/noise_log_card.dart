@@ -119,6 +119,12 @@ class NoiseLogCard extends StatelessWidget {
                       color: QuietraColors.primaryDark,
                       background: QuietraColors.primarySoft,
                     ),
+                  if (log.evidence.isNotEmpty)
+                    _InfoPill(
+                      icon: Icons.attach_file_rounded,
+                      label:
+                          '${log.evidence.length} file${log.evidence.length == 1 ? '' : 's'}',
+                    ),
                 ],
               ),
             ],

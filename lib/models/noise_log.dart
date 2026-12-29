@@ -70,6 +70,30 @@ class QuietHoursConfig {
       '${Formatters.timeOfDay(start)} – ${Formatters.timeOfDay(end)}';
 }
 
+enum EvidenceType {
+  photo('Photo', Icons.photo_outlined),
+  audio('Audio Clip', Icons.mic_none_rounded),
+  document('Document', Icons.description_outlined);
+
+  const EvidenceType(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+class EvidenceAttachment {
+  const EvidenceAttachment({
+    required this.id,
+    required this.fileName,
+    required this.type,
+    required this.sizeLabel,
+  });
+
+  final String id;
+  final String fileName;
+  final EvidenceType type;
+  final String sizeLabel;
+}
+
 class NoiseLog {
   const NoiseLog({
     required this.id,
@@ -84,6 +108,7 @@ class NoiseLog {
     this.notes = '',
     this.resolutionNote = '',
     this.hideExactUnit = true,
+    this.evidence = const [],
   });
 
   final String id;
@@ -98,6 +123,7 @@ class NoiseLog {
   final String notes;
   final String resolutionNote;
   final bool hideExactUnit;
+  final List<EvidenceAttachment> evidence;
 
   int get estimatedDb => 35 + (intensity * 6);
 
@@ -140,6 +166,7 @@ class NoiseLog {
     String? notes,
     String? resolutionNote,
     bool? hideExactUnit,
+    List<EvidenceAttachment>? evidence,
   }) {
     return NoiseLog(
       id: id,
@@ -154,6 +181,7 @@ class NoiseLog {
       notes: notes ?? this.notes,
       resolutionNote: resolutionNote ?? this.resolutionNote,
       hideExactUnit: hideExactUnit ?? this.hideExactUnit,
+      evidence: evidence ?? this.evidence,
     );
   }
 }

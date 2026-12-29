@@ -239,6 +239,43 @@ class _LogDetailScreenState extends State<LogDetailScreen> {
                           ),
                         ),
                       ],
+                      if (log.evidence.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Attached Evidence',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: QuietraColors.inkMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...log.evidence.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  item.type.icon,
+                                  size: 18,
+                                  color: QuietraColors.primaryDark,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '${item.fileName} (${item.sizeLabel})',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: QuietraColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

@@ -97,6 +97,7 @@ class NoiseLogStore extends ChangeNotifier {
     required FairnessContext context,
     String notes = '',
     bool? hideExactUnit,
+    List<EvidenceAttachment> evidence = const [],
   }) {
     final cleanLocation = location.trim().isEmpty ? 'General neighbourhood' : location.trim();
     final newLog = NoiseLog(
@@ -111,6 +112,7 @@ class NoiseLogStore extends ChangeNotifier {
       isQuietHours: _quietHours.isWithinQuietHours(timestamp),
       notes: notes.trim(),
       hideExactUnit: hideExactUnit ?? _privacyModeDefault,
+      evidence: List.unmodifiable(evidence),
     );
     _logs.insert(0, newLog);
     _logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
