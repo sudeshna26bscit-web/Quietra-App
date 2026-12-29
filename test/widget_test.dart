@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quietra/main.dart';
 import 'package:quietra/models/noise_log.dart';
@@ -32,6 +33,20 @@ void main() {
     expect(find.text('Get Started'), findsOneWidget);
 
     await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    // Registration screen
+    expect(find.text('Create your account'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'e.g. Maya Patel'), 'Maya Patel');
+    await tester.enterText(find.widgetWithText(TextFormField, 'name@example.com'), 'maya@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, '+1 (555) 234-5678'), '5552345678');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Create a strong password'), 'Quiet@2026');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Re-enter your password'), 'Quiet@2026');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+
+    await tester.tap(find.text('Create Secure Account'));
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
     expect(find.text('Recent Activity'), findsOneWidget);

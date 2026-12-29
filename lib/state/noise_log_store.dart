@@ -15,16 +15,41 @@ class NoiseLogStore extends ChangeNotifier {
   );
   bool _privacyModeDefault = true;
   bool _hasCompletedOnboarding = false;
+  bool _isRegistered = false;
+  String? _userFullName;
+  String? _userEmail;
+  String? _userPhone;
 
   List<NoiseLog> get logs => List.unmodifiable(_logs);
   QuietHoursConfig get quietHours => _quietHours;
   bool get privacyModeDefault => _privacyModeDefault;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
+  bool get isRegistered => _isRegistered;
+  String? get userFullName => _userFullName;
+  String? get userEmail => _userEmail;
+  String? get userPhone => _userPhone;
 
   bool get isCurrentlyQuietHours => _quietHours.isWithinQuietHours(DateTime.now());
 
   void completeOnboarding() {
     _hasCompletedOnboarding = true;
+    notifyListeners();
+  }
+
+  void reopenOnboarding() {
+    _hasCompletedOnboarding = false;
+    notifyListeners();
+  }
+
+  void registerResident({
+    required String fullName,
+    required String email,
+    required String phone,
+  }) {
+    _userFullName = fullName;
+    _userEmail = email;
+    _userPhone = phone;
+    _isRegistered = true;
     notifyListeners();
   }
 

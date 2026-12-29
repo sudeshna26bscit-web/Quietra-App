@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/app_shell.dart';
+import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'state/noise_log_store.dart';
@@ -65,6 +66,22 @@ class _QuietraAppState extends State<QuietraApp> {
                   if (!_store.hasCompletedOnboarding) {
                     return WelcomeScreen(
                       onGetStarted: _store.completeOnboarding,
+                    );
+                  }
+                  if (!_store.isRegistered) {
+                    return RegisterScreen(
+                      onBack: _store.reopenOnboarding,
+                      onRegistered: ({
+                        required String fullName,
+                        required String email,
+                        required String phone,
+                      }) {
+                        _store.registerResident(
+                          fullName: fullName,
+                          email: email,
+                          phone: phone,
+                        );
+                      },
                     );
                   }
                   return AppShell(store: _store);
