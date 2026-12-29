@@ -19,10 +19,20 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenLogsTab;
   final ValueChanged<NoiseLog> onSelectLog;
 
+  String get _firstName {
+    final name = store.userFullName?.trim() ?? '';
+    if (name.isEmpty) return '';
+    return name.split(RegExp(r'\s+')).first;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isQuiet = store.isCurrentlyQuietHours;
-    final recentLogs = store.logs.take(3).toList();
+    final total = store.totalLogs;
+    final pending = store.activeOpenCount;
+    final resolved = store.resolvedCount;
+    final resolutionRatio = total == 0 ? 0.0 : resolved / total;
+    final recentLogs = store.logs.take(4).toList();
 
     return CustomScrollView(
       slivers: [
@@ -60,9 +70,30 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              if (_firstName.isNotEmpty) ...[
+                Text(
+                  'Hello, $_firstName',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    color: QuietraColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                const Text(
+                  'Here is a calm summary of your neighbourhood noise reports.',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: QuietraColors.inkMuted,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
               // Quiet Hours Status Banner
               Container(
                 padding: const EdgeInsets.all(20),
@@ -77,46 +108,42 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(41),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isQuiet
+                                ? Icons.nightlight_round
+                                : Icons.wb_sunny_rounded,
+                            size: 14,
+                            color: Colors.white,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(41),
-                            borderRadius: BorderRadius.circular(20),
+                          const SizedBox(width: 6),
+                          Text(
+                            isQuiet ? 'Quiet Hours Active' : 'Daytime Hours',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isQuiet
-                                    ? Icons.nightlight_round
-                                    : Icons.wb_sunny_rounded,
-                                size: 14,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                isQuiet ? 'Quiet Hours Active' : 'Daytime Hours',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Text(
                       store.quietHours.formatWindow(),
                       style: const TextStyle(
-                        fontSize: 26,
+                        fontSize: 25,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
                         letterSpacing: -0.5,
@@ -125,8 +152,8 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       isQuiet
-                          ? 'Keep volume gentle. Any noise logged now is automatically tagged for quiet-hours context.'
-                          : 'Standard neighbourhood hours. Context notes help distinguish necessary daytime work.',
+                          ? 'Keep volume gentle. Any report submitted now is tagged for quiet-hours context.'
+                          : 'Standard neighbourhood hours. Context tags help distinguish daytime maintenance.',
                       style: TextStyle(
                         fontSize: 13.5,
                         color: Colors.white.withAlpha(224),
@@ -149,32 +176,164 @@ class HomeScreen extends StatelessWidget {
                       ),
                       icon: const Icon(Icons.add_rounded, size: 20),
                       label: const Text(
-                        'Log a Noise Event',
+                        'Submit Noise Report',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
-              // Summary metrics grid
+              const Text(
+                'Reports Overview',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: QuietraColors.ink,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // Featured Total Noise Reports Card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: QuietraColors.slateSoft,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.assignment_outlined,
+                              color: QuietraColors.slate,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Total Noise Reports',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: QuietraColors.inkMuted,
+                                  ),
+                                ),
+                                Text(
+                                  '$total',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w800,
+                                    color: QuietraColors.ink,
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: QuietraColors.primarySoft,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.graphic_eq_rounded,
+                                  size: 14,
+                                  color: QuietraColors.primaryDark,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  store.averageEstimatedDb > 0
+                                      ? '~${store.averageEstimatedDb} dB'
+                                      : 'No data',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: QuietraColors.primaryDark,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: resolutionRatio,
+                          minHeight: 7,
+                          backgroundColor: QuietraColors.surfaceMuted,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            QuietraColors.calm,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Text(
+                            '${(resolutionRatio * 100).round()}% resolved fairly',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: QuietraColors.calm,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${store.quietHoursLogsCount} during quiet hours',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: QuietraColors.inkMuted,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Pending & Resolved cards
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Total Logs',
-                      value: '${store.totalLogs}',
-                      icon: Icons.fact_check_outlined,
-                      accent: QuietraColors.slate,
-                      accentSoft: QuietraColors.slateSoft,
+                      label: 'Pending Reports',
+                      value: '$pending',
+                      subtitle: 'Logged or shared',
+                      icon: Icons.hourglass_bottom_rounded,
+                      accent: QuietraColors.amber,
+                      accentSoft: QuietraColors.amberSoft,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'Resolved',
-                      value: '${store.resolvedCount}',
+                      label: 'Resolved Reports',
+                      value: '$resolved',
+                      subtitle: 'Closed fairly',
                       icon: Icons.check_circle_outline_rounded,
                       accent: QuietraColors.calm,
                       accentSoft: QuietraColors.calmSoft,
@@ -182,35 +341,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      label: 'Quiet Hours',
-                      value: '${store.quietHoursLogsCount}',
-                      icon: Icons.nightlight_outlined,
-                      accent: QuietraColors.primaryDark,
-                      accentSoft: QuietraColors.primarySoft,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: 'Avg. Level',
-                      value: store.averageEstimatedDb > 0
-                          ? '~${store.averageEstimatedDb} dB'
-                          : '—',
-                      icon: Icons.graphic_eq_rounded,
-                      accent: QuietraColors.amber,
-                      accentSoft: QuietraColors.amberSoft,
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 24),
 
-              // Recent Logs Header
+              // Recent Activity Header
               Row(
                 children: [
                   const Text(
@@ -260,6 +393,7 @@ class _StatCard extends StatelessWidget {
   const _StatCard({
     required this.label,
     required this.value,
+    required this.subtitle,
     required this.icon,
     required this.accent,
     required this.accentSoft,
@@ -267,6 +401,7 @@ class _StatCard extends StatelessWidget {
 
   final String label;
   final String value;
+  final String subtitle;
   final IconData icon;
   final Color accent;
   final Color accentSoft;
@@ -276,39 +411,43 @@ class _StatCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 42,
-              height: 42,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: accentSoft,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: accent, size: 22),
+              child: Icon(icon, color: accent, size: 21),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      color: QuietraColors.ink,
-                    ),
-                  ),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: QuietraColors.inkMuted,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 12),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: QuietraColors.ink,
+                letterSpacing: -0.4,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: QuietraColors.ink,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: QuietraColors.inkMuted,
               ),
             ),
           ],
@@ -352,7 +491,7 @@ class _EmptyHomeState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'When you notice recurring or disruptive noise, log it objectively with context.',
+              'When you notice recurring or disruptive noise, submit a report objectively with context.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,

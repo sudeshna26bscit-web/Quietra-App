@@ -55,8 +55,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
+    expect(find.text('Total Noise Reports'), findsOneWidget);
+    expect(find.text('Pending Reports'), findsOneWidget);
+    expect(find.text('Resolved Reports'), findsOneWidget);
     expect(find.text('Recent Activity'), findsOneWidget);
-    expect(find.text('Total Logs'), findsOneWidget);
   });
 
   test('NoiseLogStore adds, updates, and deletes logs fairly', () {
