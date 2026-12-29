@@ -17,6 +17,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2900));
     await tester.pump(const Duration(milliseconds: 600));
 
+    // Step 1: Submit
+    expect(find.text('Submit objective noise reports'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Step 2: View
+    expect(find.text('View patterns with clarity'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Step 3: Organize
+    expect(find.text('Organize & share fairly'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
 
     await tester.tap(find.text('Get Started'));
