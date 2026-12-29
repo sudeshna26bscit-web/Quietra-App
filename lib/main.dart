@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/app_shell.dart';
+import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'state/noise_log_store.dart';
 import 'theme/quietra_theme.dart';
@@ -20,9 +21,11 @@ class QuietraApp extends StatefulWidget {
   const QuietraApp({
     super.key,
     this.store,
+    this.showSplash = true,
   });
 
   final NoiseLogStore? store;
+  final bool showSplash;
 
   @override
   State<QuietraApp> createState() => _QuietraAppState();
@@ -30,6 +33,12 @@ class QuietraApp extends StatefulWidget {
 
 class _QuietraAppState extends State<QuietraApp> {
   late final NoiseLogStore _store = widget.store ?? NoiseLogStore();
+  late bool _showingSplash = widget.showSplash;
+
+  void _finishSplash() {
+    if (!mounted) return;
+    setState(() => _showingSplash = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +46,30 @@ class _QuietraAppState extends State<QuietraApp> {
       title: 'Quietra',
       debugShowCheckedModeBanner: false,
       theme: QuietraTheme.light,
-      home: ListenableBuilder(
-        listenable: _store,
-        builder: (context, _) {
-          if (!_store.hasCompletedOnboarding) {
-            return WelcomeScreen(onGetStarted: _store.completeOnboarding);
-          }
-          return AppShell(store: _store);
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 500),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, animation) {
+          return FadeTransition(opacity: animation, child: child);
         },
+        child: _showingSplash
+            ? SplashScreen(
+                key: const ValueKey('splash'),
+                onFinished: _finishSplash,
+              )
+            : ListenableBuilder(
+                key: const ValueKey('app'),
+                listenable: _store,
+                builder: (context, _) {
+                  if (!_store.hasCompletedOnboarding) {
+                    return WelcomeScreen(
+                      onGetStarted: _store.completeOnboarding,
+                    );
+                  }
+                  return AppShell(store: _store);
+                },
+              ),
       ),
     );
   }

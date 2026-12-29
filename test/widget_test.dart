@@ -4,12 +4,19 @@ import 'package:quietra/models/noise_log.dart';
 import 'package:quietra/state/noise_log_store.dart';
 
 void main() {
-  testWidgets('Quietra shows welcome screen and enters dashboard', (tester) async {
+  testWidgets('Quietra splash transitions to welcome screen and dashboard', (tester) async {
     final store = NoiseLogStore();
     await tester.pumpWidget(QuietraApp(store: store));
 
+    // Verify splash screen content
     expect(find.text('Quietra'), findsOneWidget);
     expect(find.text('Manage neighbourhood noise log fairly'), findsOneWidget);
+    expect(find.text('Preparing a calm, fair log...'), findsOneWidget);
+
+    // Advance past splash duration & fade transition
+    await tester.pump(const Duration(milliseconds: 2900));
+    await tester.pump(const Duration(milliseconds: 600));
+
     expect(find.text('Get Started'), findsOneWidget);
 
     await tester.tap(find.text('Get Started'));
